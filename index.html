@@ -121,17 +121,56 @@ document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('applicationForm').addEventListener('submit',e=>{e.preventDefault();const requests=getRequests();const ref='KIR-'+new Date().getFullYear()+'-'+Math.floor(100000+Math.random()*900000);const request={ref,name:document.getElementById('fullName').value.trim(),phone:document.getElementById('phone').value.trim(),service:document.getElementById('service').value,details:document.getElementById('details').value.trim(),status:'Received'};requests.push(request);localStorage.setItem('kirkosDemoRequests',JSON.stringify(requests));const s=document.getElementById('submitStatus');s.style.display='block';s.textContent=(language==='en'?'Demo request saved in this browser. Reference number: ':'የሙከራ ጥያቄው በዚህ አሳሽ ተቀምጧል። የማጣቀሻ ቁጥር፦ ')+ref;document.getElementById('reference').value=ref;renderAdmin();e.target.reset();});
 document.getElementById('trackForm').addEventListener('submit',e=>{e.preventDefault();const ref=document.getElementById('reference').value.trim().toUpperCase();const item=getRequests().find(x=>x.ref===ref);const s=document.getElementById('trackStatus');s.style.display='block';s.textContent=item?((language==='en'?'Request found · Status: ':'ጥያቄው ተገኝቷል · ሁኔታ፦ ')+item.status): (language==='en'?'No matching demo request was found in this browser.':'በዚህ አሳሽ ውስጥ ተዛማጅ የሙከራ ጥያቄ አልተገኘም።');});
 
-document.getElementById('citizenForm').addEventListener('submit',e=>{
+document.getElementById('citizenForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const items=(()=>{try{return JSON.parse(localStorage.getItem('kirkosDemoMessages')||'[]')}catch(err){return []}})();
-  const ref='CMP-'+new Date().getFullYear()+'-'+Math.floor(100000+Math.random()*900000);
-  const files=Array.from(document.getElementById('evidenceFiles').files).map(f=>f.name);
-  items.push({ref,submittedAt:document.getElementById('complaintDate').value,name:document.getElementById('citizenName').value.trim(),phone:document.getElementById('citizenPhone').value.trim(),subCity:document.getElementById('subCity').value.trim(),woreda:document.getElementById('woreda').value.trim(),houseNumber:document.getElementById('houseNumber').value.trim(),summary:document.getElementById('complaintSummary').value.trim(),incidentDate:document.getElementById('incidentDate').value,incidentPlace:document.getElementById('incidentPlace').value.trim(),previousActions:document.getElementById('previousActions').value.trim(),evidenceList:document.getElementById('evidenceList').value.trim(),evidenceFileNames:files,desiredAction:document.getElementById('desiredAction').value.trim(),status:'Received'});
-  localStorage.setItem('kirkosDemoMessages',JSON.stringify(items));
-  const s=document.getElementById('citizenStatus');s.style.display='block';
-  s.textContent=(language==='en'?'Preview complaint saved in this browser only. Reference: ':'የቅድመ እይታ ቅሬታው በዚህ አሳሽ ብቻ ተቀምጧል። የማጣቀሻ ቁጥር፦ ')+ref+(language==='en'?'. It has NOT been delivered to the office.':'። ለጽ/ቤቱ አልተላከም።');
-  e.target.reset();
+
+  const form = e.target;
+  const status = document.getElementById('citizenStatus');
+  const button = form.querySelector('button[type="submit"]');
+
+  status.style.display = 'block';
+  status.textContent = language === 'en'
+    ? 'Sending your complaint...'
+    : 'ቅሬታዎ በመላክ ላይ ነው...';
+
+  if (button) button.disabled = true;
+
+  try {
+    const data = new FormData(form);
+    data.set('truthDeclaration', 'true');
+
+    const response = await fetch(
+      'https://kirkos-housing-backend.onrender.com/api/complaints',
+      {
+        method: 'POST',
+        body: data
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Submission failed');
+    }
+
+    status.textContent = (language === 'en'
+      ? 'Your complaint was sent successfully. Reference: '
+      : 'ቅሬታዎ በተሳካ ሁኔታ ተልኳል። የማጣቀሻ ቁጥር፦ ')
+      + result.reference;
+
+    form.reset();
+
+  } catch (error) {
+    status.textContent = language === 'en'
+      ? 'Could not send your complaint. Please try again.'
+      : 'ቅሬታዎን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።';
+
+  } finally {
+    if (button) button.disabled = false;
+  }
 });
+
+
 
 function renderAdmin(){const rows=document.getElementById('adminRows');const items=getRequests();if(!items.length){rows.innerHTML='<tr><td colspan="4" class="muted">No demo requests yet.</td></tr>';return}rows.innerHTML=items.map(x=>`<tr><td>${escapeHtml(x.ref)}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.service)}</td><td><span class="pill">${escapeHtml(x.status)}</span></td></tr>`).join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

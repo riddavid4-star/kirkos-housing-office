@@ -237,7 +237,7 @@ let language='en';
 const getRequests=()=>{try{return JSON.parse(localStorage.getItem('kirkosDemoRequests')||'[]')}catch(e){return []}};
 function toggleLanguage(){language=language==='en'?'am':'en';document.documentElement.lang=language;document.querySelectorAll('[data-en]').forEach(el=>{el.textContent=el.dataset[language]});document.getElementById('languageBtn').textContent=language==='en'?'አማርኛ':'English';}
 document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('applicationForm').addEventListener('submit',e=>{e.preventDefault();const requests=getRequests();const ref='KIR-'+new Date().getFullYear()+'-'+Math.floor(100000+Math.random()*900000);const request={ref,name:document.getElementById('fullName').value.trim(),phone:document.getElementById('phone').value.trim(),service:document.getElementById('service').value,details:document.getElementById('details').value.trim(),status:'Received'};requests.push(request);localStorage.setItem('kirkosDemoRequests',JSON.stringify(requests));const s=document.getElementById('submitStatus');s.style.display='block';s.textContent=(language==='en'?'Demo request saved in this browser. Reference number: ':'የሙከራ ጥያቄው በዚህ አሳሽ ተቀምጧል። የማጣቀሻ ቁጥር፦ ')+ref;document.getElementById('reference').value=ref;renderAdmin();e.target.reset();});
+document.getElementById('applicationForm').addEventListener('submit',e=>{e.preventDefault();const requests=getRequests();const ref='KIR-'+new Date().getFullYear()+'-'+Math.floor(100000+Math.random()*900000);const request={ref,name:document.getElementById('fullName').value.trim(),phone:document.getElementById('phone').value.trim(),service:document.getElementById('service').value,details:document.getElementById('details').value.trim(),status:'Received'};requests.push(request);localStorage.setItem('kirkosDemoRequests',JSON.stringify(requests));const s=document.getElementById('submitStatus');s.style.display='block';s.textContent=(language==='en'?'Demo request saved in this browser. Reference number: ':'የሙከራ ጥያቄው በዚህ አሳሽ ተቀምጧል። የማጣቀሻ ቁጥር፦ ')+ref;document.getElementById('reference').value=ref;e.target.reset();});
 document.getElementById('trackForm').addEventListener('submit',e=>{e.preventDefault();const ref=document.getElementById('reference').value.trim().toUpperCase();const item=getRequests().find(x=>x.ref===ref);const s=document.getElementById('trackStatus');s.style.display='block';s.textContent=item?((language==='en'?'Request found · Status: ':'ጥያቄው ተገኝቷል · ሁኔታ፦ ')+item.status): (language==='en'?'No matching demo request was found in this browser.':'በዚህ አሳሽ ውስጥ ተዛማጅ የሙከራ ጥያቄ አልተገኘም።');});
 
 document.getElementById('citizenForm').addEventListener('submit', async (e) => {
@@ -297,9 +297,8 @@ document.getElementById('citizenForm').addEventListener('submit', async (e) => {
   }
 });
 
-function renderAdmin(){const rows=document.getElementById('adminRows');const items=getRequests();if(!items.length){rows.innerHTML='<tr><td colspan="4" class="muted">No demo requests yet.</td></tr>';return}rows.innerHTML=items.map(x=>`<tr><td>${escapeHtml(x.ref)}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.service)}</td><td><span class="pill">${escapeHtml(x.status)}</span></td></tr>`).join('')}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-renderAdmin();
+
+
 document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>document.querySelector('.nav').classList.remove('open')));
 </script>
 </body></html>

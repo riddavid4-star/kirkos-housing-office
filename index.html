@@ -18,6 +18,48 @@
 .standards-table th,.standards-table td{border:1px solid var(--line);padding:10px 9px;text-align:center;vertical-align:top}
 .standards-table th{background:var(--navy);color:#fff;font-weight:700}
 .standards-table td:nth-child(2){text-align:start;min-width:360px;line-height:1.6}
+  /* Professional website enhancements */
+.card {
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(18,59,99,.12);
+}
+
+.btn {
+  transition: all .2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.section h2 {
+  font-weight: 800;
+}
+
+.panel {
+  box-shadow: 0 5px 20px rgba(18,59,99,.06);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 3px solid rgba(23,105,170,.15);
+  border-color: var(--blue);
+}
+
+@media(max-width:560px) {
+  .hero h2 { font-size:30px; }
+  .hero p { font-size:15px; }
+  .btn {
+    width:100%;
+    text-align:center;
+  }
+}
 .standards-table tbody tr:nth-child(even){background:#f4f7fa}
 .standards-note{margin:12px 0 0;color:var(--muted);font-size:13px}
 .complaint-reminder{grid-column:1/-1;padding:14px 16px;border-left:4px solid var(--gold);background:#fff8e7;border-radius:8px;line-height:1.7;color:var(--ink)}

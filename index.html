@@ -129,8 +129,45 @@
   font-size: 16px;
   line-height: 1.6;
 }
-.org-chart .org-icon {
-  font-size: 30px;
+/* Organizational tree connectors */
+.org-chart .org-teams {
+  position: relative;
+  padding-top: 24px;
+}
+
+.org-chart .org-team {
+  position: relative;
+}
+
+.org-chart .org-team::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 24px;
+  background: #d6ad55;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Horizontal branch connecting the four teams */
+@media (min-width: 521px) {
+  .org-chart .org-teams::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    background: #d6ad55;
+  }
+}
+
+/* Mobile tree connection */
+@media (max-width: 520px) {
+  .org-chart .org-teams {
+    padding-top: 24px;
+  }
 }
 @media (max-width: 850px) {
   .org-chart .org-teams {
